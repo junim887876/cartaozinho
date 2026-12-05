@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#12100e">
+    <title>Cartão Fidelidade | Barberia Junin</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #12100e;
+            background-image: linear-gradient(160deg, #3b2314 0%, #12100e 65%);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        h1, h2, h3, .card-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-container {
+            background: rgba(18, 16, 14, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(202, 138, 4, 0.45);
+        }
+
+        .input-field {
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+            font-size: 16px; /* Evita zoom automático no iPhone ao clicar no input */
+        }
+
+        .input-field:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: #f59e0b;
+        }
+
+        /* Contêiner da cena 3D fluido para celular */
+        .card-scene {
+            width: 100%;
+            max-width: 380px;
+            height: 240px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin: 0 auto;
+            user-select: none;
+        }
+
+        /* O cartão que vai girar com aceleração de GPU */
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg) translateZ(0);
+            -webkit-transform: rotateY(180deg) translateZ(0);
+        }
+
+        /* Frente e verso otimizados para renderização mobile */
+        .card-face {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            border-radius: 1.35rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            background-color: #191817;
+            background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0);
+            background-size: 1.75rem 1.75rem;
+            border: 1.5px solid rgba(202, 138, 4, 0.65);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.25rem 1.35rem;
+            overflow: hidden;
+        }
+
+        .card-face--front {
+            color: white;
+        }
+
+        .card-face--back {
+            transform: rotateY(180deg) translateZ(0);
+            -webkit-transform: rotateY(180deg) translateZ(0);
+            background-color: #211f1d;
+        }
+
+        .barber-pole {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                #d4af37,
+                #d4af37 10px,
+                #1f2937 10px,
+                #1f2937 20px
+            );
+        }
+
+        .gold-text {
+            color: #f59e0b;
+            text-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Selos de fidelidade */
+        .stamp {
+            width: 42px;
+            height: 42px;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .stamp .icon-empty {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stamp.filled .icon-empty {
+            color: #f59e0b;
+        }
+
+        .stamp.filled {
+            background-color: rgba(245, 158, 11, 0.16);
+            border-color: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
+        }
+
+        /* Quadrado exato 259x259 para Anúncios */
+        .ad-box-259 {
+            width: 259px;
+            height: 259px;
+            margin: 0 auto;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: rgba(18, 16, 14, 0.85);
+            border: 1.5px solid rgba(202, 138, 4, 0.35);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Modal Pop-up de Aviso 259x259 */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .popup-box-259 {
+            width: 259px;
+            height: 259px;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 2px solid #f59e0b;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(245, 158, 11, 0.25);
+            position: relative;
+            background: #1a1a1a;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center px-4 py-6 text-white">
+
+    <!-- POP-UP DE AVISO (Só aparece se existir aviso.jpg no GitHub) -->
+    <div id="popup-aviso" class="popup-overlay hidden" onclick="fecharPopup(event)">
+        <div class="flex flex-col items-center" onclick="event.stopPropagation()">
+            <div class="popup-box-259">
+                <img id="img-aviso-popup" alt="Aviso Barberia Junin" class="w-full h-full object-cover block">
+            </div>
+            <button onclick="fecharPopup()" class="mt-4 bg-amber-500 active:scale-95 text-gray-950 font-bold text-sm py-2.5 px-7 rounded-full shadow-lg transition">
+                <i class="fas fa-times mr-1.5"></i> Fechar Aviso
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA DE CARREGAMENTO RÁPIDO (Quando já tem login salvo no localStorage) -->
+    <div id="tela-loading-auto" class="hidden text-center py-12">
+        <i class="fas fa-cut fa-spin text-4xl text-amber-400 mb-3"></i>
+        <p class="text-sm text-gray-300">Atualizando seu cartão...</p>
+    </div>
+
+    <!-- TELA 1: LOGIN -->
+    <div id="tela-login" class="glass-container w-full max-w-md mx-auto rounded-2xl shadow-2xl p-7 sm:p-9">
+        <div class="text-center mb-7">
+            <div class="inline-block p-3.5 bg-black/40 rounded-full mb-3 border border-amber-500/50">
+                <i class="fas fa-cut text-2xl text-amber-400"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-amber-300">Barberia Junin</h1>
+            <p class="text-gray-300 text-xs sm:text-sm mt-1.5">Consulte os pontos do seu cartão fidelidade.</p>
+        </div>
+
+        <form id="form-login" class="space-y-4">
+            <div>
+                <label for="input-nome" class="block mb-1.5 text-xs font-medium text-amber-200 uppercase tracking-wider">Seu Nome</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4">
+                        <i class="fas fa-user text-amber-400/70"></i>
+                    </span>
+                    <input type="text" id="input-nome" autocomplete="name" placeholder="Digite seu nome cadastrado" class="input-field w-full pl-11 pr-4 py-3 rounded-xl outline-none text-white" required>
+                </div>
+            </div>
+
+            <div>
+                <label for="input-id" class="block mb-1.5 text-xs font-medium text-amber-200 uppercase tracking-wider">Seu ID de Cliente</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-4">
+                        <i class="fas fa-hashtag text-amber-400/70"></i>
+                    </span>
+                    <input type="number" inputmode="numeric" id="input-id" placeholder="Digite seu código de ID" class="input-field w-full pl-11 pr-4 py-3 rounded-xl outline-none text-white" required>
+                </div>
+            </div>
+
+            <!-- Mensagem de Erro -->
+            <div id="box-erro" class="hidden bg-red-900/65 border border-red-600 text-red-200 p-3 rounded-xl text-xs text-center" role="alert">
+                <p id="texto-erro"></p>
+            </div>
+
+            <button type="submit" id="btn-entrar" class="w-full bg-amber-500 active:scale-[0.98] hover:bg-amber-600 text-gray-950 font-bold py-3.5 px-5 rounded-xl transition duration-200 text-base shadow-lg flex items-center justify-center gap-2">
+                <span id="btn-texto">Ver Meu Cartão</span>
+                <i id="btn-spinner" class="fas fa-circle-notch fa-spin hidden"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- TELA 2: CARTÃO FIDELIDADE 3D -->
+    <div id="tela-cartao" class="hidden w-full max-w-md text-center">
+
+        <div class="mb-3">
+            <span id="badge-nivel" class="inline-block bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold px-3.5 py-1 rounded-full tracking-wider uppercase">
+                💈 CLIENTE FIDELIDADE
+            </span>
+        </div>
+
+        <div class="card-scene" onclick="document.getElementById('cartao-3d').classList.toggle('is-flipped')">
+            <div id="cartao-3d" class="card">
+                <!-- FRENTE DO CARTÃO -->
+                <div class="card-face card-face--front">
+                    <div class="barber-pole"></div>
+                    <header class="flex justify-between items-start pl-2">
+                        <div class="text-left">
+                            <h2 class="text-xl sm:text-2xl font-bold gold-text">Barberia Junin</h2>
+                            <p class="text-[11px] text-gray-400 tracking-widest uppercase">Cartão Fidelidade</p>
+                        </div>
+                        <i class="fas fa-cut text-2xl sm:text-3xl text-amber-400/75"></i>
+                    </header>
+
+                    <main class="pl-2">
+                        <p class="text-gray-400 text-[11px] tracking-widest uppercase">CLIENTE</p>
+                        <p id="card-nome" class="text-xl sm:text-2xl card-font tracking-wider uppercase truncate mt-0.5">---</p>
+                    </main>
+
+                    <footer class="flex justify-between items-end pl-2">
+                        <div class="text-left">
+                            <p class="text-gray-400 text-[10px] uppercase">ID DO CLIENTE</p>
+                            <p id="card-id" class="text-base sm:text-lg font-mono text-amber-300">#0</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-400 text-[10px] uppercase">CORTES</p>
+                            <p id="card-resumo-cortes" class="text-base sm:text-lg font-bold text-white">0 / 8</p>
+                        </div>
+                    </footer>
+                </div>
+
+                <!-- VERSO DO CARTÃO -->
+                <div class="card-face card-face--back">
+                    <div class="absolute top-3.5 left-0 w-full h-7 bg-black"></div>
+
+                    <div class="mt-8 w-full">
+                        <h3 class="text-center font-bold text-sm sm:text-base gold-text mb-2.5">Complete 8 cortes e ganhe 1 grátis!</h3>
+
+                        <!-- Grid de 8 carimbos -->
+                        <div id="grid-selos" class="grid grid-cols-4 gap-2.5 px-1"></div>
+
+                        <p id="msg-progresso" class="text-center text-gray-300 text-xs mt-3 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-xs text-amber-400/85 mt-3.5">
+            <i class="fas fa-hand-pointer mr-1"></i> Toque no cartão para virar
+        </p>
+
+        <div class="mt-4 flex justify-center gap-3">
+            <button onclick="sair()" class="bg-red-950/60 active:scale-95 hover:bg-red-900/70 text-red-200 text-xs font-medium py-2.5 px-5 rounded-xl transition border border-red-700/50">
+                <i class="fas fa-sign-out-alt mr-1.5"></i> Sair da conta
+            </button>
+        </div>
+    </div>
+
+    <!-- ÁREA DE ANÚNCIOS 259x259 (Aparece embaixo tanto no login quanto no cartão) -->
+    <div class="mt-7 flex flex-col items-center">
+        <span class="text-[10px] text-gray-500 uppercase tracking-widest mb-1.5">Publicidade</span>
+        <div id="espaco-anuncio" class="ad-box-259">
+            <!--
+                PARA COLOCAR UM ANÚNCIO:
+                Substitua o bloco <div> abaixo por uma imagem 259x259:
+                <a href="LINK_DO_ANUNCIO" target="_blank">
+                    <img src="anuncio.jpg" alt="Anúncio" class="w-full h-full object-cover">
+                </a>
+                Ou cole o script do seu anúncio aqui dentro.
+            -->
+            <div class="text-center p-4">
+                <i class="fas fa-bullhorn text-2xl text-amber-500/40 mb-2"></i>
+                <p class="text-xs text-gray-400 font-medium">Espaço para Anúncio</p>
+                <p class="text-[11px] text-gray-600 mt-1">259 x 259 px</p>
+            </div>
+        </div>
+        <p class="text-[11px] text-gray-600 mt-5"><strong>FLOWNEST (IA)</strong></p>
+    </div>
+
+    <script>
+        const SHEET_ID = "1RzgQzVt4Pjneggj5Ot_yXODJk01F6-_MrtS4b3vwlvo";
+        const ABA_NOME = "CartaoFidelidade";
+        const STORAGE_KEY = "barberia_junin_cliente_v1";
+
+        const formLogin = document.getElementById("form-login");
+        const boxErro = document.getElementById("box-erro");
+        const textoErro = document.getElementById("texto-erro");
+        const btnEntrar = document.getElementById("btn-entrar");
+        const btnTexto = document.getElementById("btn-texto");
+        const btnSpinner = document.getElementById("btn-spinner");
+
+        // 1. AO ABRIR A PÁGINA: Verifica aviso.jpg no GitHub e restaura login salvo
+        window.addEventListener("DOMContentLoaded", () => {
+            verificarPopupAviso();
+            verificarLoginSalvo();
+        });
+
+        // Verifica se existe "aviso.jpg" na raiz do repositório GitHub
+        function verificarPopupAviso() {
+            const imgTeste = new Image();
+            // Timestamp evita cache antigo quando você trocar ou apagar o aviso.jpg no GitHub
+            const urlAviso = `aviso.jpg?v=${new Date().getTime()}`;
+
+            imgTeste.onload = function () {
+                // Só exibe o pop-up se o arquivo existir e tiver largura válida
+                if (imgTeste.naturalWidth > 0) {
+                    document.getElementById("img-aviso-popup").src = urlAviso;
+                    document.getElementById("popup-aviso").classList.remove("hidden");
+                }
+            };
+
+            imgTeste.onerror = function () {
+                // Não faz nada se aviso.jpg não existir no GitHub
+            };
+
+            imgTeste.src = urlAviso;
+        }
+
+        function fecharPopup(event) {
+            if (!event || event.target.id === "popup-aviso") {
+                document.getElementById("popup-aviso").classList.add("hidden");
+            }
+        }
+
+        // 2. RESTAURA LOGIN SALVO NO LOCALSTORAGE E BUSCA CORTES ATUALIZADOS
+        async function verificarLoginSalvo() {
+            const salvoRaw = localStorage.getItem(STORAGE_KEY);
+            if (!salvoRaw) return;
+
+            try {
+                const salvo = JSON.parse(salvoRaw);
+                if (!salvo.id || !salvo.nome) return;
+
+                // Mostra loading leve enquanto busca dados frescos da planilha
+                document.getElementById("tela-login").classList.add("hidden");
+                document.getElementById("tela-loading-auto").classList.remove("hidden");
+
+                const clienteAtualizado = await buscarClienteNaPlanilha(salvo.id, salvo.nome);
+
+                document.getElementById("tela-loading-auto").classList.add("hidden");
+
+                if (clienteAtualizado) {
+                    // Atualiza o cache local e exibe o cartão
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(clienteAtualizado));
+                    exibirCartao(clienteAtualizado, false);
+                } else {
+                    // Se o cliente não existir mais na planilha, limpa e volta pro login
+                    localStorage.removeItem(STORAGE_KEY);
+                    document.getElementById("tela-login").classList.remove("hidden");
+                }
+            } catch (e) {
+                // Se estiver sem internet momentânea, mostra o último dado salvo no celular
+                document.getElementById("tela-loading-auto").classList.add("hidden");
+                try {
+                    const fallback = JSON.parse(salvoRaw);
+                    exibirCartao(fallback, false);
+                } catch (_) {
+                    document.getElementById("tela-login").classList.remove("hidden");
+                }
+            }
+        }
+
+        // 3. LOGIN MANUAL PELO FORMULÁRIO
+        formLogin.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            esconderErro();
+
+            const nomeDigitado = document.getElementById("input-nome").value.trim();
+            const idDigitado = document.getElementById("input-id").value.trim();
+
+            if (!nomeDigitado || !idDigitado) {
+                mostrarErro("Preencha seu nome e seu ID.");
+                return;
+            }
+
+            setCarregando(true);
+
+            try {
+                const clienteEncontrado = await buscarClienteNaPlanilha(idDigitado, nomeDigitado);
+
+                if (clienteEncontrado) {
+                    // Salva no localStorage para não pedir login nas próximas visitas
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(clienteEncontrado));
+                    exibirCartao(clienteEncontrado, true);
+                } else {
+                    mostrarErro("ID ou Nome não conferem. Verifique e tente novamente.");
+                }
+            } catch (erro) {
+                mostrarErro("Erro ao ler a planilha. Verifique sua conexão ou a permissão da planilha.");
+                console.error(erro);
+            } finally {
+                setCarregando(false);
+            }
+        });
+
+        // Consulta direta no Google Sheets
+        async function buscarClienteNaPlanilha(idBusca, nomeBusca) {
+            const urlPlanilha = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(ABA_NOME)}&t=${Date.now()}`;
+            const response = await fetch(urlPlanilha);
+            const textoBruto = await response.text();
+
+            const inicioJson = textoBruto.indexOf("{");
+            const fimJson = textoBruto.lastIndexOf("}");
+            const jsonLimpo = JSON.parse(textoBruto.substring(inicioJson, fimJson + 1));
+            const linhas = jsonLimpo.table.rows || [];
+
+            const idAlvo = String(idBusca).trim();
+            const nomeAlvo = String(nomeBusca).trim().toLowerCase();
+
+            for (let i = 0; i < linhas.length; i++) {
+                const celulas = linhas[i].c;
+                if (!celulas || !celulas[0] || !celulas[1]) continue;
+
+                const idPlanilha = String(celulas[0].v).trim();
+                const nomePlanilha = String(celulas[1].v).trim();
+                const cartaoPlanilha = celulas[2] && celulas[2].v !== null ? Number(celulas[2].v) : 0;
+
+                if (idPlanilha.toUpperCase() === "ID") continue;
+
+                if (idPlanilha === idAlvo && nomePlanilha.toLowerCase() === nomeAlvo) {
+                    return {
+                        id: idPlanilha,
+                        nome: nomePlanilha,
+                        cartao: cartaoPlanilha
+                    };
+                }
+            }
+            return null;
+        }
+
+        function exibirCartao(dados, animarGiroInicial = true) {
+            const totalSelos = 8;
+            const cortes = Math.min(Math.max(Number(dados.cartao) || 0, 0), totalSelos);
+
+            document.getElementById("card-nome").textContent = dados.nome;
+            document.getElementById("card-id").textContent = `#${dados.id}`;
+            document.getElementById("card-resumo-cortes").textContent = `${cortes} / ${totalSelos}`;
+
+            const badgeNivel = document.getElementById("badge-nivel");
+            if (cortes >= 8) {
+                badgeNivel.textContent = "🏆 PRÊMIO LIBERADO";
+            } else if (cortes >= 5) {
+                badgeNivel.textContent = "⭐ CLIENTE VIP";
+            } else {
+                badgeNivel.textContent = "💈 CLIENTE FIDELIDADE";
+            }
+
+            const gridSelos = document.getElementById("grid-selos");
+            gridSelos.innerHTML = "";
+            for (let i = 1; i <= totalSelos; i++) {
+                const preenchido = i <= cortes ? "filled" : "";
+                gridSelos.innerHTML += `
+                    <div class="stamp ${preenchido}">
+                        <i class="fas fa-cut text-base icon-empty"></i>
+                    </div>
+                `;
+            }
+
+            const msgProgresso = document.getElementById("msg-progresso");
+            if (cortes >= totalSelos) {
+                msgProgresso.innerHTML = `<span class="text-green-400 font-bold">Parabéns! Você ganhou 1 corte grátis!</span>`;
+            } else {
+                const faltam = totalSelos - cortes;
+                msgProgresso.textContent = faltam === 1
+                    ? "Falta apenas 1 selo para seu corte grátis!"
+                    : `Faltam ${faltam} selos para seu corte grátis.`;
+            }
+
+            document.getElementById("tela-login").classList.add("hidden");
+            document.getElementById("tela-cartao").classList.remove("hidden");
+
+            const cartaoEl = document.getElementById("cartao-3d");
+            cartaoEl.classList.remove("is-flipped");
+
+            if (animarGiroInicial) {
+                setTimeout(() => {
+                    cartaoEl.classList.add("is-flipped");
+                }, 1100);
+            }
+        }
+
+        // 4. BOTÃO SAIR: Limpa o localStorage e volta para a tela de login
+        function sair() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById("tela-cartao").classList.add("hidden");
+            document.getElementById("tela-login").classList.remove("hidden");
+            document.getElementById("input-nome").value = "";
+            document.getElementById("input-id").value = "";
+            esconderErro();
+        }
+
+        function mostrarErro(msg) {
+            textoErro.textContent = msg;
+            boxErro.classList.remove("hidden");
+        }
+
+        function esconderErro() {
+            boxErro.classList.add("hidden");
+        }
+
+        function setCarregando(ativo) {
+            btnEntrar.disabled = ativo;
+            btnTexto.textContent = ativo ? "Consultando..." : "Ver Meu Cartão";
+            btnSpinner.classList.toggle("hidden", !ativo);
+        }
+    </script>
+</body>
+</html>
